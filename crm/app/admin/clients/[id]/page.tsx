@@ -233,17 +233,12 @@ export default async function ClientProfilePage({ params }: { params: { id: stri
           {/* ── File Manager ────────────────────────────────────────────────── */}
           <Card>
             <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium text-slate-500 uppercase tracking-wide">
-                  Files
-                </CardTitle>
-                <Button asChild size="sm" variant="outline">
-                  <a href={`/admin/clients/${clientIdNum}/files`}>View All Files</a>
-                </Button>
-              </div>
+              <CardTitle className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+                Files
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <FileManager clientId={clientIdNum} />
+              <FileManager clientId={clientIdNum} showViewAllLink />
             </CardContent>
           </Card>
 
