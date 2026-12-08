@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import Link from "next/link";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -160,10 +159,9 @@ function FileCard({ file, onDownload, onDelete }: FileCardProps) {
 interface FileManagerProps {
   clientId: number;
   clientName?: string;
-  showViewAllLink?: boolean;
 }
 
-export function FileManager({ clientId, showViewAllLink }: FileManagerProps) {
+export function FileManager({ clientId }: FileManagerProps) {
   const [files, setFiles] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -371,11 +369,6 @@ export function FileManager({ clientId, showViewAllLink }: FileManagerProps) {
           >
             <List className="h-4 w-4" />
           </Button>
-          {showViewAllLink && (
-            <Button asChild size="sm" variant="outline" className="h-8">
-              <Link href={`/admin/clients/${clientId}/files`}>View All Files</Link>
-            </Button>
-          )}
         </div>
       </div>
 
