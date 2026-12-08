@@ -4,11 +4,14 @@ import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { consumeAuthHash } from "@/lib/supabase/consumeAuthHash";
+import { decodeJwtClaims } from "@/lib/jwt";
 import type { Session } from "@supabase/supabase-js";
 
 type Status = "verifying" | "ready" | "invalid";
 
-function homeForUserType(userType: string | undefined): string {
+function homeForSession(session: Session): string {
+  const claims = decodeJwtClaims(session.access_token);
+  const userType: string = claims.user_type ?? "";
   return userType === "team"      ? "/admin"
        : userType === "client"    ? "/portal"
        : userType === "affiliate" ? "/affiliate"
@@ -36,7 +39,7 @@ function ResetPasswordContent() {
       if (recovery) {
         setStatus("ready");
       } else {
-        router.replace(homeForUserType(session.user.app_metadata?.user_type));
+        router.replace(homeForSession(session));
       }
     }
 
@@ -81,7 +84,7 @@ function ResetPasswordContent() {
 
     setLoading(true);
     const supabase = createSupabaseBrowserClient();
-    const { data, error: updateErr } = await supabase.auth.updateUser({ password });
+    const { error: updateErr } = await supabase.auth.updateUser({ password });
     setLoading(false);
 
     if (updateErr) {
@@ -89,7 +92,8 @@ function ResetPasswordContent() {
       return;
     }
 
-    router.replace(homeForUserType(data.user?.app_metadata?.user_type));
+    const { data: { session: updatedSession } } = await supabase.auth.getSession();
+    router.replace(updatedSession ? homeForSession(updatedSession) : "/portal-login");
   }
 
   if (status === "verifying") {
